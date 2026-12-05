@@ -1,58 +1,77 @@
-# Hoshi
+# DeepSeek Harness
 
-Hoshi is a plugin-based agent runtime: session log, tool pipeline, and swappable model adapters — one core, CLI, web, and desktop shells.
+English | [中文](README.zh.md)
 
-Hoshi 是一套插件化的 Agent 运行时。一个 Node 核心，外挂 CLI、Web 和桌面端。模型、工具、MCP、权限审批都以插件形式挂载；会话历史从只追加的事件日志派生。
+DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
 
-本项目受 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的架构启发，是独立实现，不是官方产品的 fork。
+It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
 
-## 要求
+Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
 
-- Node.js 22+（开发环境为 Node 24）
-- npm（使用 npm workspaces）
+## Developer preview
 
-## 开发
+DeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
-```bash
-npm install
-npm test
+Review the [safety notice](SAFETY.md) before running the project.
+
+## Run
+
+### Run from `npm`
+
+Install `Node.js`, then run:
+
+```sh
+npx @deepseek-ai/dsh web
 ```
 
-复制 `.env.example` 为 `.env`，填入 `HOSHI_DEEPSEEK_API_KEY` 后，可以跑一轮对话：
+The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
 
-```bash
-npm run cli -- "你好"
+### Run from source
+
+To run from a repository checkout:
+
+```sh
+git clone https://github.com/deepseek-ai/deepseek-harness.git
+cd deepseek-harness
+pnpm install
+pnpm run build
+pnpm dsh web
 ```
 
-默认会挂上 `shell`、`read`、`write`、`edit`、`list`。其中 `shell`、`write`、`edit` 在执行前会询问；可用 `--yes` 自动批准，或 `--no-approvals` 跳过审批（工具会直接执行）。这只是审批，不是完整沙箱。
+`pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
 
-要增减插件，改仓库根目录的 `hoshi.yml` 即可，不必改 CLI 代码。也可用 `--profile 路径` 指定另一份配置。没有这个文件时，CLI 会使用内置的默认组合。
+## Community and support
 
-要接 MCP 服务器，在 `hoshi.yml` 里加一项 `plugin: mcp`，填写 `serverName` 和 `command`（stdio）或 `url`（HTTP）。发现的工具会以 `mcp__服务器名__原名` 登记到工具管线，默认执行前会询问。
+- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
+- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
+- Join <a href="https://discord.gg/4MrtZUhpxg">DeepSeek Harness Discord community</a>.
 
-## 仓库结构
+## Contributing
 
-```text
-packages/
-  runtime/         插件运行时：Context、注册、inject、事件、生命周期、可撤销 effect
-  core/            Agent 循环、turn/step、系统提示与工具 schema 组装
-  session/         只追加的事件源会话日志，历史从日志派生
-  llm/             模型调用缝：ctx.llm.stream
-  llm-deepseek/    DeepSeek Messages：原生 fetch + SSE
-  llm-openai/      OpenAI 兼容协议
-  tools/           工具管线：pre-execute / execute / post-execute
-  mcp/             MCP 客户端（stdio / HTTP）
-  approvals/       权限与审批
-  profile/         命名插件组合（hoshi.yml）
-  plugins/         内置工具插件：shell、文件系统等
-apps/
-  cli/             命令行壳
-  web/             Web 壳
-  desktop/         Electron 宿主（壳，不是插件）
-tests/             跨包冒烟测试
-hoshi.yml          默认插件组合
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Development
+
+Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
+
+`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.
+
+For agents, follow [AGENTS.md](AGENTS.md).
+
+## Citation
+
+```bibtex
+@misc{deepseek-harness2026,
+  title={DeepSeek Harness: Everything is a Plugin},
+  author={DeepSeek-AI},
+  year={2026},
+  publisher={GitHub},
+  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
+}
 ```
 
-## 许可
+## License
 
-MIT
+[MIT](LICENSE)
+
+Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
