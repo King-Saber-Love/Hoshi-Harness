@@ -9,7 +9,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { githubSlug } from './verify-md-links.ts'
+import { githubSlug } from './github-slug.ts'
 import {
   annotateSurface, collectEventEnvelopeTypes, collectLogEvents, collectSurfaceEventTypes,
   type AnnotatedLogEventEntry, type EventEnvelopeTypeEntry,
@@ -31,7 +31,7 @@ const OUT_RUNTIME_TYPES = 'packages/core/session/src/known-event-types.ts'
 const OUT_SCHEMA = 'docs/persistence-schema.json'
 
 /** The fenced-block info string for generated declaration blocks (skipped by
- * doc-typecheck, since their imported types are not standalone-compilable). */
+ * not meant as standalone-compilable examples). */
 const FENCE = 'ts persistence-catalog'
 
 /** Documentation target, relative to `docs/`, for linked payload types. */

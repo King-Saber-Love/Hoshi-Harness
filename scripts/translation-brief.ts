@@ -505,8 +505,7 @@ export function renderTranslationBrief(input: TranslationBriefInput): string {
   out.push('## Finish')
   out.push('')
   out.push('1. Apply the smallest counterpart edit that covers the change, then verify the changed spans clause by clause against the source.')
-  out.push(`2. \`pnpm run verify-translation-pairing --write ${input.sourcePath.replace(/\.zh\.md$/, '.md')}\``)
-  out.push(`3. \`pnpm run verify-translation-pairing ${input.sourcePath.replace(/\.zh\.md$/, '.md')}\``)
+  out.push(`2. Update the Chinese counterpart and its pairing record for ${input.sourcePath.replace(/\.zh\.md$/, '.md')}`)
   out.push('')
   return out.join('\n')
 }

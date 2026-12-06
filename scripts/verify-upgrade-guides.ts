@@ -2,7 +2,7 @@
  * Enforce the `docs/upgrade-guide/v<version>/<item>/guide.md` layout, metadata,
  * sections, and word ceiling defined by the `dsh-create-upgrade-guide` skill.
  * With `--base <ref>`, it also rejects guides added since that commit outside the root version's directory.
- * `verify-translation-pairing` owns the Chinese sibling's pairing record.
+ * Chinese sibling pairing records remain authored beside the English guide.
  * @module scripts/verify-upgrade-guides
  */
 

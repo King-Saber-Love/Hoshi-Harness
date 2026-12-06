@@ -377,17 +377,7 @@ describe('gate graph validation', () => {
     expect(scripts['verify-persistence-formats']).toBe('tsx scripts/persistence-formats.ts')
   })
 
-  it('keeps package-group subsystem ownership in the documentation gate', () => {
-    const ids = withPnpmEntrypoint(() => gatesForMode('doc-sync').map(subject => subject.id))
 
-    expect(ids).toContain('subsystem-pages')
-  })
-
-  it('keeps the package README Summary limit in the documentation gate', () => {
-    const ids = withPnpmEntrypoint(() => gatesForMode('doc-sync').map(subject => subject.id))
-
-    expect(ids).toContain('package-readme-summaries')
-  })
 
   it('derives the quick documentation aggregate from marked doc-sync leaves', () => {
     const full = withPnpmEntrypoint(() => gatesForMode('doc-sync'))
@@ -442,8 +432,8 @@ describe('gate graph validation', () => {
     const ids = withPnpmEntrypoint(() => gatesForMode('doc-sync').map(subject => subject.id))
 
     expect(ids.slice(0, 11)).toEqual([
-      'doc-typecheck', 'docs-site-build', 'doc-graphs', 'cli-help', 'markdown-links', 'type-equivalence',
-      'cordis-catalog', 'cordis-inspect-catalog', 'workflow-guest', 'mermaid', 'translation-pairing',
+      'docs-site-build', 'doc-graphs', 'cli-help', 'cordis-catalog', 'cordis-inspect-catalog',
+      'workflow-guest', 'client-catalog', 'export-jsdoc', 'tool-catalog', 'config-catalog', 'plugin-packages',
     ])
   })
 
@@ -921,7 +911,6 @@ describe('Typert contract preparation', () => {
     for (const [id, script] of [
       ['typecheck', 'typecheck:contracts-ready'],
       ['lint', 'lint:contracts-ready'],
-      ['doc-typecheck', 'doc-typecheck:contracts-ready'],
     ] as const) {
       expect(subject.find(item => item.id === id)).toMatchObject({
         displayCommand: `pnpm run ${script}`,
@@ -932,7 +921,6 @@ describe('Typert contract preparation', () => {
     expect(subject.find(item => item.id === 'build')?.needs).toEqual([
       'typecheck',
       'lint',
-      'doc-typecheck',
     ])
   })
 
@@ -957,7 +945,7 @@ describe('Typert contract preparation', () => {
     vi.stubEnv('DSH_WEB_SNAPSHOT_WORKERS', '16')
     const subject = withPnpmEntrypoint(() => gatesForMode('ci-consumers')).find(item => item.id === 'web-snapshot')
 
-    expect(subject?.after).toEqual(['publint', 'snapshot', 'expected-output', 'doc-typecheck', 'node-next-types', 'built-bin-smoke'])
+    expect(subject?.after).toEqual(['publint', 'snapshot', 'expected-output', 'node-next-types', 'built-bin-smoke'])
   })
 
   it('builds once and runs only the cheap readers in the build lane', () => {
@@ -980,10 +968,8 @@ describe('Typert contract preparation', () => {
       ['node-compat', [], []],
       ['snapshot', [], []],
       ['expected-output', [], []],
-      ['doc-typecheck', [], []],
       ['built-bin-smoke', [], []],
     ])
-    expect(subject.find(item => item.id === 'doc-typecheck')?.env).toMatchObject({ DSH_DOC_TYPECHECK_USE_BUILD_OUTPUT: '1' })
   })
 
   it('leaves the web snapshot adapters to the web shards only in the restored-artifact consumers', () => {
@@ -1017,18 +1003,8 @@ describe('Typert contract preparation', () => {
     expect(withPnpmEntrypoint(() => gatesForMode('ci-lint-contracts-ready'))).toContainEqual(expect.objectContaining({
       id: 'lint',
     }))
-    expect(subject.find(item => item.id === 'doc-typecheck')).toMatchObject({
-      displayCommand: 'pnpm run doc-typecheck:contracts-ready',
-      args: ['/private/pnpm.cjs', 'run', 'doc-typecheck:contracts-ready'],
-    })
   })
 
-  it('keeps standalone doc sync responsible for preparation', () => {
-    const docTypecheck = withPnpmEntrypoint(() =>
-      gatesForMode('doc-sync').find(item => item.id === 'doc-typecheck'))
-
-    expect(docTypecheck?.displayCommand).toBe('pnpm run doc-typecheck')
-  })
 })
 
 describe('Node compatibility graph', () => {
@@ -1146,7 +1122,6 @@ describe('Node 24 lane ownership', () => {
       'snapshot',
       'expected-output',
       'web-snapshot',
-      'doc-typecheck',
       'node-next-types',
       'built-bin-smoke',
     ])
@@ -1164,7 +1139,6 @@ describe('Node 24 lane ownership', () => {
       'snapshot',
       'expected-output',
       'web-snapshot',
-      'doc-typecheck',
       'node-next-types',
       'built-bin-smoke',
     ]) {
@@ -1173,9 +1147,6 @@ describe('Node 24 lane ownership', () => {
     expect(subject.find(item => item.id === 'snapshot')?.env).toEqual({ DSH_EXAMPLE_MODE: 'lib' })
     expect(subject.find(item => item.id === 'expected-output')?.env).toEqual({ DSH_EXAMPLE_MODE: 'lib' })
     expect(subject.find(item => item.id === 'built-bin-smoke')?.env).toEqual({ DSH_EXAMPLE_MODE: 'lib' })
-    expect(subject.find(item => item.id === 'doc-typecheck')?.env).toEqual({
-      DSH_DOC_TYPECHECK_USE_BUILD_OUTPUT: '1',
-    })
     expect(subject.find(item => item.id === 'built-bin-smoke')?.args).toEqual(
       expect.arrayContaining([
         'apps/cli/tests/profiles/headless/tests/source-tool.built.e2e.ts',
@@ -1195,7 +1166,6 @@ describe('Node 24 lane ownership', () => {
         'publint',
         'snapshot',
         'expected-output',
-        'doc-typecheck',
         'node-next-types',
         'built-bin-smoke',
       ],

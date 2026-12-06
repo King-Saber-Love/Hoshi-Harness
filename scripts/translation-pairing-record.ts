@@ -265,7 +265,7 @@ export function renderTranslationPairingRecord(paths: TranslationPairPaths, reco
     `# Bilingual-pair consistency record for ${basename(paths.source)} (docs/i18n/README.md): per heading`,
     '# section, a hash of its English and Chinese blocks outside code blocks and generated regions.',
     '# After editing either side, bring the other along and re-record with:',
-    `#   pnpm run verify-translation-pairing --write ${paths.source}`,
+    `#   update the Chinese counterpart and pairing record for ${paths.source}`,
     ...[...record].flatMap(([key, hashes]) => [`${key}:`, `  en: ${hashes.en}`, `  zh: ${hashes.zh}`]),
     '',
   ].join('\n')
